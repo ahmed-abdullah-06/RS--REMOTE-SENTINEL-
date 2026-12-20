@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RS — JARVIS HUD</title>
+    <link rel="stylesheet" href="hud.css">
+</head>
+<body>
+
+    <!-- ══════════════ BOOT SEQUENCE ══════════════ -->
+    <div id="boot">
+        <div class="boot-inner">
+            <div class="boot-logo">R S</div>
+            <div id="bootLines" class="boot-lines"></div>
+            <div class="boot-bar"><div id="bootFill"></div></div>
+        </div>
+    </div>
+
+    <!-- ══════════════ BACKGROUND FX ══════════════ -->
+    <div class="grid-floor"></div>
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+
+    <!-- ══════════════ HEADER ══════════════ -->
+    <header>
+        <div class="brand">
+            <span class="brand-mark">◈</span>
+            <span class="brand-name">RS</span>
+            <span class="brand-sub">// RED SHIRT INTELLIGENCE</span>
+        </div>
+
+        <div class="clock">
+            <time id="clock">00:00:00</time>
+            <span id="dateline">—</span>
+        </div>
+
+        <div class="chips">
+            <span class="chip" id="chipOnline">◉ CONNECTING</span>
+            <span class="chip" id="chipTools">54 TOOLS</span>
+            <span class="chip" id="chipModel">◈ …</span>
+            <select class="chip sel" id="presetSel" title="Active agent preset">
+                <option value="chat">AGENT: CHAT</option>
+            </select>
+            <button class="chip btn" id="btnLab" title="Skills, learning loop and system health">⬡ LAB</button>
+            <button class="chip btn" id="btnMute" title="Toggle voice replies">🔊 VOICE</button>
+            <button class="chip btn" id="btnWake" title="Always-on wake word">🎙 WAKE</button>
+            <button class="chip btn" id="btnClose" title="Close window">✕</button>
+        </div>
+    </header>
+
+    <!-- ══════════════ MAIN ══════════════ -->
+    <div class="content">
+
+        <!-- ── LEFT: TELEMETRY ── -->
+        <aside class="panel left">
+            <h2><i>◈</i> SYS TELEMETRY</h2>
+
+            <div class="gauge" data-key="cpu">
+                <div class="gauge-top"><span>CORE CPU</span><b id="tCpu">--%</b></div>
+                <div class="bar"><div class="fill" id="bCpu"></div><div class="ticks"></div></div>
+            </div>
+            <div class="gauge" data-key="ram">
+                <div class="gauge-top"><span>MEMORY</span><b id="tRam">--%</b></div>
+                <div class="bar"><div class="fill" id="bRam"></div><div class="ticks"></div></div>
+            </div>
+            <div class="gauge" data-key="disk">
+                <div class="gauge-top"><span>DISK C:</span><b id="tDisk">--%</b></div>
+                <div class="bar"><div class="fill" id="bDisk"></div><div class="ticks"></div></div>
+            </div>
+            <div class="gauge" data-key="bat">
+                <div class="gauge-top"><span id="lblBat">BATTERY</span><b id="tBat">--%</b></div>
+                <div class="bar"><div class="fill" id="bBat"></div><div class="ticks"></div></div>
+            </div>
+
+            <div class="sub-head">VITALS</div>
+            <div class="vitals">
+                <div><span>UPTIME</span><b id="tUptime">—</b></div>
+                <div><span>MEMORIES</span><b id="tMemories">0</b></div>
+                <div><span>VERSION</span><b id="tVersion">—</b></div>
+                <div><span>NETWORK</span><b id="tNet">—</b></div>
+                <div><span>REMINDERS</span><b id="tRem">0</b></div>
+                <div><span>DOWNLOADS</span><b id="tDl">0</b></div>
+            </div>
+
+            <div class="sub-head">MODULES</div>
+            <div class="modules" id="modules">
+                <span>brain</span><span>memory</span><span>vision</span>
+                <span>voice</span><span>browser</span><span>proactive</span>
+            </div>
+        </aside>
+
+        <!-- ── CENTER: ARC REACTOR ── -->
+        <section class="core">
+            <canvas id="reactor"></canvas>
+
+            <div class="core-hud">
+                <div class="core-state" id="coreState">STANDBY</div>
+                <div class="core-sub" id="coreSub">AWAITING COMMAND</div>
+            </div>
+
+            <div class="wave" id="wave"></div>
+
+            <div class="quick" id="quick">
+                <button data-cmd="system status">STATUS</button>
+                <button data-cmd="take a screenshot">SCREEN</button>
+                <button data-cmd="what can you do">CAPABILITIES</button>
+                <button data-cmd="open notepad">NOTEPAD</button>
+                <button data-cmd="play lofi on youtube">LOFI</button>
+            </div>
+        </section>
+
+        <!-- ── RIGHT: ACTIVITY FEED ── -->
+        <aside class="panel right">
+            <h2><i>◈</i> AGENT ACTIVITY</h2>
+            <div class="feed" id="feed">
+                <div class="feed-line dim">// no activity yet</div>
+            </div>
+
+            <h2><i>◈</i> ALERTS</h2>
+            <div class="alerts" id="alerts">
+                <div class="feed-line dim">// monitoring active</div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ══════════════ CHAT DOCK ══════════════ -->
+    <section class="dock">
+        <div class="chat" id="chat"></div>
+
+        <div class="composer">
+            <input id="cmd" type="text" autocomplete="off"
+                   placeholder="Speak your command, sir…" onkeydown="if(event.key==='Enter')RS.send()">
+            <button class="mic" id="micBtn" onclick="RS.mic()" title="Voice input">🎙</button>
+            <button class="send" onclick="RS.send()">EXECUTE ▸</button>
+        </div>
+    </section>
+
+    <!-- ══════════════ TOASTS ══════════════ -->
+    <div class="toasts" id="toasts"></div>
+
+    <!-- ══════════════ LAB DRAWER (skills / learning / system) ══════════════ -->
+    <div class="drawer" id="drawer" hidden>
+        <div class="drawer-box">
+            <div class="drawer-head">
+                <div class="tabs">
+                    <button class="tab on" data-tab="skills">SKILLS</button>
+                    <button class="tab" data-tab="learn">LEARNING</button>
+                    <button class="tab" data-tab="system">SYSTEM</button>
+                </div>
+                <button class="chip btn" id="drawerClose">✕ CLOSE</button>
+            </div>
+
+            <!-- ── SKILLS ── -->
+            <div class="tab-page" id="page-skills">
+                <div class="row">
+                    <input id="skillSrc" type="text" autocomplete="off"
+                           placeholder="github:owner/repo · git url · zip url · local folder">
+                    <button class="act" id="skillInstall">INSTALL</button>
+                    <button class="act" id="skillSync">SYNC</button>
+                </div>
+                <div class="list" id="skillList"><div class="feed-line dim">// loading…</div></div>
+                <div class="dim small" id="skillCount"></div>
+            </div>
+
+            <!-- ── LEARNING LOOP ── -->
+            <div class="tab-page" id="page-learn" hidden>
+                <div class="row">
+                    <button class="act" id="btnLearn">RUN LEARNING PASS</button>
+                    <button class="act" id="btnTraces">REFRESH</button>
+                </div>
+                <div class="list" id="traceSummary"><div class="feed-line dim">// loading…</div></div>
+                <div class="sub-head">IMPROVEMENT NOTES</div>
+                <div class="list" id="traceNotes"><div class="feed-line dim">// press RUN LEARNING PASS</div></div>
+            </div>
+
+            <!-- ── SYSTEM / DOCTOR ── -->
+            <div class="tab-page" id="page-system" hidden>
+                <div class="row">
+                    <button class="act" id="btnDigest">☀ BUILD DIGEST</button>
+                    <button class="act" id="btnMonitor">◉ START MONITOR</button>
+                    <button class="act" id="btnDoctor">⟳ REFRESH</button>
+                </div>
+                <div class="list" id="doctorBox"><div class="feed-line dim">// loading…</div></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="hud.js"></script>
+</body>
+</html>
