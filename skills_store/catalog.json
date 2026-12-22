@@ -1,0 +1,23 @@
+[
+ {
+  "name": "system_reporter",
+  "source": "builtin",
+  "description": "Deep machine report: hardware, OS, processes, network."
+ },
+ {
+  "name": "text_tools",
+  "source": "builtin",
+  "description": "Word/char counts, case conversion, find & replace."
+ },
+ {
+  "name": "git_helper",
+  "source": "builtin",
+  "description": "Status, diff, log summaries for the current repo."
+ },
+ {
+  "name": "demo",
+  "source": "github:me/demo",
+  "description": "demo entry",
+  "added": "2026-11-01"
+ }
+]
